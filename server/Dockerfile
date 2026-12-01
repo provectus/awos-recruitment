@@ -50,6 +50,11 @@ RUN apt-get update \
     && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
 
+# Remove pip from the base image. The server runs from /app/.venv and does
+# not need pip at runtime. pip contains its own copies of packages (msgpack,
+# urllib3, setuptools), and the Trivy image scan flags old versions of them.
+RUN python -m pip uninstall --yes --root-user-action=ignore pip
+
 # Create a non-root user for running the server.
 RUN groupadd --gid 1000 appuser \
     && useradd --uid 1000 --gid 1000 --create-home appuser
