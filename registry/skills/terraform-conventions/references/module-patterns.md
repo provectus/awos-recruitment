@@ -425,7 +425,9 @@ repo uses:**
 
    Record the exact versions the module is pinned to in `versions.tf` — the
    README is where consumers look first, so a range here would advertise
-   flexibility the module does not actually have.
+   flexibility the module does not actually have. Exception: in a repo where
+   Dependabot updates Terraform, the README tables show no versions (see
+   "Exception: repos where Dependabot updates Terraform" in `SKILL.md`).
 
 4. **Example command variations:**
    ```bash
