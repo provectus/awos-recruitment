@@ -22,7 +22,7 @@ Terraform guidance covering testing, modules, CI/CD, and production patterns (Op
 >
 > No pessimistic (`~>`) or range constraints for providers and modules. Pin them. This prevents drift between environments and ensures reproducible builds. Local modules under `modules/` are no exception: they carry the same exact provider pin as the roots that call them and are bumped in the same commit — never a `>=` minimum.
 >
-> `required_version` is the one minimum, in every root and every local module. Dependabot runs a newer Terraform than the repo. An exact `required_version` stops `terraform init` in a root that calls modules, and Dependabot then leaves that root out of its update PR. The exact version for people and CI comes from `.terraform-version` (tfenv, `setup-terraform`, the CI image tag).
+> `required_version` is the one minimum, in every root and every local module. Dependabot runs a newer Terraform than the repo. An exact `required_version` stops `terraform init` in a root that calls modules, and Dependabot then leaves that root out of its update PR. Put the exact version in `.terraform-version` in each root. tfenv reads this file. `setup-terraform` and CI images do not read it: set the same version in `terraform_version` or in the image tag.
 >
 > Version numbers in this skill are illustrative — never copy them. Terraform core: reuse the repo's existing `.terraform-version` and `required_version`; in a new repo, take the latest stable release from `https://api.releases.hashicorp.com/v1/releases/terraform/latest` and confirm it with the user. State locking: S3 native `use_lockfile = true` (Terraform >= 1.10), no DynamoDB lock table.
 
