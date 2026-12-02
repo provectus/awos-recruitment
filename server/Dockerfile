@@ -2,7 +2,7 @@
 # Installs dependencies and pre-downloads the ONNX embedding model
 # so the runtime image can start without network access to model registries.
 
-FROM python:3.12-slim AS builder
+FROM python:3.14-slim AS builder
 
 # Install uv from the official image
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /usr/local/bin/
@@ -42,13 +42,18 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # ---- Runtime stage ----
 # Minimal image with only the venv, cached model, and registry.
 
-FROM python:3.12-slim AS runtime
+FROM python:3.14-slim AS runtime
 
 # Upgrade OS packages to pull in security patches not yet present in the
 # base image (e.g. openssl CVE fixes flagged by the Trivy image scan).
 RUN apt-get update \
     && apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/*
+
+# Remove pip from the base image. The server runs from /app/.venv and does
+# not need pip at runtime. pip contains its own copies of packages (msgpack,
+# urllib3, setuptools), and the Trivy image scan flags old versions of them.
+RUN python -m pip uninstall --yes --root-user-action=ignore pip
 
 # Create a non-root user for running the server.
 RUN groupadd --gid 1000 appuser \
