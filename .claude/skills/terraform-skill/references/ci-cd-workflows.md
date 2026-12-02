@@ -43,7 +43,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: hashicorp/setup-terraform@v4.0.1
         with:
-          terraform_version: X.Y.Z  # Same version as .terraform-version
+          terraform_version: X.Y.Z  # Same version as required_version
 
       - name: Terraform Format
         run: terraform fmt -check -recursive
@@ -149,7 +149,7 @@ variables:
   TF_ROOT: ${CI_PROJECT_DIR}
 
 .terraform_template:
-  # Pin the image tag to the same version as .terraform-version.
+  # Pin the image tag to the same version as required_version in versions.tf.
   # The image's entrypoint is `terraform`; clear it so before_script runs.
   image:
     name: hashicorp/terraform:X.Y.Z
@@ -421,7 +421,7 @@ projects:
   - name: production
     dir: infra/111111111111/prod
     workspace: default
-    terraform_version: vX.Y.Z # same as the root's .terraform-version; >= 1.10 for use_lockfile
+    terraform_version: vX.Y.Z # same as the root's required_version; >= 1.10 for use_lockfile
     workflow: custom
 
 workflows:
@@ -455,7 +455,7 @@ workflows:
 ```hcl
 # versions.tf - Pin exact versions (Provectus convention)
 terraform {
-  required_version = ">= X.Y.Z"  # exact version in .terraform-version
+  required_version = "= X.Y.Z"
 
   required_providers {
     aws = {

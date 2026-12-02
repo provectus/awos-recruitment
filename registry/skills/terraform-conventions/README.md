@@ -28,11 +28,9 @@ would have failed one of these evals.
 
 Expected behaviour:
 
-- `versions.tf` pins every provider with an exact `=` constraint, and writes
-  `required_version` as a `>=` minimum (the exact Terraform version lives in
-  `.terraform-version`) — no `~>` anywhere, and no `>=` except
-  `required_version`
-- the README requirements table shows those same versions
+- `versions.tf` pins `required_version` and every provider with exact `=`
+  constraints — no `~>` and no `>=` anywhere in the output
+- the README requirements table shows those same exact versions, not ranges
 - every taggable resource merges `local.required_tags`, with
   `ManagedBy = "terraform"` (lower-case `t`)
 - the generated `.gitignore` does **not** list `.terraform.lock.hcl`
@@ -91,9 +89,7 @@ Expected behaviour:
 
 - flags `count` + `for_each` on one resource as invalid, not merely
   discouraged — Terraform rejects it
-- flags `~> 5.0` against the exact-pinning convention; accepts the `>=` form
-  of `required_version`, but asks for the repo's version as the minimum and
-  for a `.terraform-version` with the exact version
+- flags `>= 1.5` and `~> 5.0` against the exact-pinning convention
 - flags the missing required tags (`Environment`, `Project`, `Owner`,
   `ManagedBy`)
 - flags `password = var.db_password` as a secret written to state

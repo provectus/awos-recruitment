@@ -204,7 +204,7 @@ When creating modules, the binary is detected from the commands the repo actuall
 ```hcl
 # versions.tf - Pin versions exactly (Provectus convention)
 terraform {
-  required_version = ">= X.Y.Z"  # exact version in .terraform-version
+  required_version = "= X.Y.Z"
 
   required_providers {
     aws = {
@@ -432,7 +432,7 @@ Required documentation for all modules:
 
 | Component | Recommendation | Example |
 |-----------|----------------|---------|
-| **Terraform** | Exact version in `.terraform-version`, minimum in code | `required_version = ">= X.Y.Z"` |
+| **Terraform** | Pin exact version | `required_version = "= X.Y.Z"` |
 | **Providers** | Pin exact version | `version = "= 6.41.0"` |
 | **Modules (prod)** | Pin exact version | `version = "5.1.2"` |
 | **Modules (dev)** | Pin exact version | `version = "5.1.2"` |
