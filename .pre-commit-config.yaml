@@ -22,3 +22,15 @@ repos:
           - --args=--severity HIGH,CRITICAL
           - --args=--exit-code=0   # warn-only at first
 
+  # Terraform does not check the exact version: required_version is a range
+  # (#159). This hook compares the local Terraform with infra/.terraform-version.
+  # CI skips it (SKIP=terraform-version), because the CI image has its own
+  # Terraform.
+  - repo: local
+    hooks:
+      - id: terraform-version
+        name: Terraform version matches infra/.terraform-version
+        entry: infra/check-terraform-version.sh
+        language: script
+        files: ^infra/
+        pass_filenames: false

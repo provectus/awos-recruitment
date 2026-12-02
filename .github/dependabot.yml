@@ -86,10 +86,10 @@ updates:
 
   # Terraform and provider pins. Every root and module pins exact provider and
   # module versions (see registry/skills/terraform-conventions), so Dependabot
-  # is how they move. `required_version` is a minimum (">= X.Y.Z"), not an
-  # exact pin: Dependabot runs a newer Terraform, and an exact pin stops
+  # is how they move. `required_version` is a range (">= X.Y.Z, < 2.0.0"),
+  # not an exact pin: Dependabot runs a newer Terraform, and an exact pin stops
   # `terraform init` in the root, so the root drops out of the PR (#159).
-  # The exact Terraform version is in .terraform-version.
+  # The exact Terraform version is in infra/.terraform-version.
   - package-ecosystem: terraform
     directories:
       - /infra/831917488702
