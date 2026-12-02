@@ -23,9 +23,19 @@ Terraform guidance covering testing, modules, CI/CD, and production patterns (Op
 > | **Modules (prod)** | Exact version | `version = "5.1.2"` |
 > | **Modules (dev)** | Exact version | `version = "5.1.2"` |
 >
-> No pessimistic (`~>`) or range constraints. Pin everything. This prevents drift between environments and ensures reproducible builds. Local modules under `modules/` are no exception: they carry the same exact provider pin as the roots that call them and are bumped in the same commit — never a `>=` minimum.
+> No pessimistic (`~>`) or range constraints. Pin everything. (One exception, for `required_version` only: see "Exception: repos where Dependabot updates Terraform" below.) This prevents drift between environments and ensures reproducible builds. Local modules under `modules/` are no exception: they carry the same exact provider pin as the roots that call them and are bumped in the same commit — never a `>=` minimum.
 >
 > Version numbers in this skill are illustrative — never copy them. Terraform core: reuse the repo's existing `required_version` / `.terraform-version`; in a new repo, take the latest stable release from `https://api.releases.hashicorp.com/v1/releases/terraform/latest` and confirm it with the user. State locking: S3 native `use_lockfile = true` (Terraform >= 1.10), no DynamoDB lock table.
+>
+> #### Exception: repos where Dependabot updates Terraform
+>
+> Use this only if `.github/dependabot.yml` has a `package-ecosystem: terraform` entry, or another tool runs a newer Terraform on the repo. Dependabot uses its own, newer Terraform. In a root that calls modules, an exact `required_version` stops `terraform init`, and Dependabot leaves that root out of its PR. In such a repo:
+>
+> 1. Write `required_version = ">= X.Y.Z, < NEXT_MAJOR.0.0"` in every root and every local module. Provider and module pins stay exact.
+> 2. Put the exact version in one `.terraform-version` in a parent directory of all roots and modules, for example `infra/.terraform-version`. tfenv and tenv search parent directories. `setup-terraform` does not read the file: give it the same version as `terraform_version`.
+> 3. Add a local pre-commit hook that fails if `terraform version` is not the version in `.terraform-version`. If CI runs pre-commit in an image with a different Terraform, skip the hook there (`SKIP=<hook id>`).
+> 4. If CI runs Terraform, read `.terraform-version`, give the value to `setup-terraform`, and run `terraform init -backend=false` and `terraform validate` in each root.
+> 5. Dependabot does not run terraform-docs, so README version tables get old on every bump. Leave versions out of the generated tables: use a `.terraform-docs.yml` with a `content` template that has no Requirements or Providers section and no versioned links. This replaces the Requirements table in [Module Patterns](references/module-patterns.md) step 3.
 
 > ### Root Module Configuration
 >
