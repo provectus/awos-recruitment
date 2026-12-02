@@ -16,9 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # SKIP: the terraform-version hook compares the local Terraform with
+      # infra/.terraform-version. The image has its own Terraform, so CI skips it.
       - name: Run pre-commit-terraform
         run: |
           docker run --rm \
+            -e SKIP=terraform-version \
             -v "${{ github.workspace }}:/lint" \
             -w /lint \
             ghcr.io/antonbabenko/pre-commit-terraform:v1.105.0 \
