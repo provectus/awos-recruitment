@@ -14,18 +14,20 @@ Terraform guidance covering testing, modules, CI/CD, and production patterns (Op
 
 > ### Version Pinning
 >
-> Pin every Terraform, provider, and module version to an exact version.
+> Pin every provider and module version to an exact version. Pin the Terraform version exactly in `.terraform-version`, and write it as a minimum in `required_version`.
 >
 > | Component | Constraint | Example |
 > |-----------|-----------|---------|
-> | **Terraform** | Exact version | `required_version = "= X.Y.Z"` |
+> | **Terraform** | Exact version in `.terraform-version`, minimum in code | `.terraform-version`: `X.Y.Z`; `required_version = ">= X.Y.Z"` |
 > | **Providers** | Exact version | `version = "= 6.41.0"` |
 > | **Modules (prod)** | Exact version | `version = "5.1.2"` |
 > | **Modules (dev)** | Exact version | `version = "5.1.2"` |
 >
-> No pessimistic (`~>`) or range constraints. Pin everything. This prevents drift between environments and ensures reproducible builds. Local modules under `modules/` are no exception: they carry the same exact provider pin as the roots that call them and are bumped in the same commit — never a `>=` minimum.
+> No pessimistic (`~>`) or range constraints for providers and modules. Pin them. This prevents drift between environments and ensures reproducible builds. Local modules under `modules/` are no exception: they carry the same exact provider pin as the roots that call them and are bumped in the same commit — never a `>=` minimum.
 >
-> Version numbers in this skill are illustrative — never copy them. Terraform core: reuse the repo's existing `required_version` / `.terraform-version`; in a new repo, take the latest stable release from `https://api.releases.hashicorp.com/v1/releases/terraform/latest` and confirm it with the user. State locking: S3 native `use_lockfile = true` (Terraform >= 1.10), no DynamoDB lock table.
+> `required_version` is the one minimum, in every root and every local module. Dependabot runs a newer Terraform than the repo. An exact `required_version` stops `terraform init` in a root that calls modules, and Dependabot then leaves that root out of its update PR. The exact version for people and CI comes from `.terraform-version` (tfenv, `setup-terraform`, the CI image tag).
+>
+> Version numbers in this skill are illustrative — never copy them. Terraform core: reuse the repo's existing `.terraform-version` and `required_version`; in a new repo, take the latest stable release from `https://api.releases.hashicorp.com/v1/releases/terraform/latest` and confirm it with the user. State locking: S3 native `use_lockfile = true` (Terraform >= 1.10), no DynamoDB lock table.
 
 > ### Root Module Configuration
 >
@@ -447,8 +449,9 @@ The rules are the [Least Privilege by Default](#least-privilege-by-default) conv
 | Cross-variable validation | 1.9+ | Validate relationships between variables |
 | Write-only arguments | 1.11+ | Secrets never stored in state |
 
-Check the pinned `required_version` before using a feature from this table — a
-pin below the listed version rejects it at parse time.
+Check the repo's Terraform version (`.terraform-version`, and the `required_version`
+minimum) before using a feature from this table — a version below the listed one
+rejects it at parse time.
 
 **For worked examples of each, see:** [Code Patterns: Modern Terraform Features](references/code-patterns.md#modern-terraform-features-10)
 

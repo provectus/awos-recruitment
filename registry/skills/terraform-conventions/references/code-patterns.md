@@ -589,10 +589,17 @@ version = "5.1.2"
 ```hcl
 # versions.tf
 terraform {
-  # Pin to exact version
-  required_version = "= X.Y.Z"
+  # Minimum version. The exact version is in .terraform-version.
+  required_version = ">= X.Y.Z"
 }
 ```
+
+```text
+# .terraform-version (read by tfenv; CI uses the same version)
+X.Y.Z
+```
+
+An exact `required_version` stops Dependabot: it runs a newer Terraform, `terraform init` fails in a root that calls modules, and the root drops out of the update PR.
 
 **Providers:**
 ```hcl
@@ -641,9 +648,9 @@ module "vpc" {
 ### Version Management Workflow
 
 ```hcl
-# Step 1: Lock versions in versions.tf
+# Step 1: Lock versions in versions.tf (Terraform itself: exact in .terraform-version)
 terraform {
-  required_version = "= X.Y.Z"
+  required_version = ">= X.Y.Z"
 
   required_providers {
     aws = {
@@ -669,8 +676,8 @@ terraform plan
 
 ```hcl
 terraform {
-  # Terraform version - pinned exactly
-  required_version = "= X.Y.Z"
+  # Terraform version - minimum here, exact in .terraform-version
+  required_version = ">= X.Y.Z"
 
   # Provider versions - pinned exactly
   required_providers {
