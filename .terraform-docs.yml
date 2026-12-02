@@ -1,0 +1,36 @@
+# terraform-docs settings for the README tables under infra/.
+#
+# The tables leave out every version (Terraform, providers, modules, and the
+# provider version in resource links). The versions are in versions.tf,
+# main.tf and .terraform.lock.hcl. Without them, a version bump does not
+# change any README, so a Dependabot PR passes the terraform_docs hook
+# without a manual commit (#159).
+formatter: markdown table
+
+content: |-
+  {{ if .Module.ModuleCalls -}}
+  ## Modules
+
+  | Name | Source |
+  |------|--------|
+  {{- range .Module.ModuleCalls }}
+  | {{ .Name }} | {{ .Source }} |
+  {{- end }}
+
+  {{ end -}}
+  {{ if .Module.Resources -}}
+  ## Resources
+
+  | Name | Type |
+  |------|------|
+  {{- range .Module.Resources }}
+  | `{{ .Spec }}` | {{ if eq .Mode "data" }}data source{{ else }}resource{{ end }} |
+  {{- end }}
+
+  {{ end -}}
+  {{ .Inputs }}
+
+  {{ .Outputs }}
+
+settings:
+  lockfile: false
