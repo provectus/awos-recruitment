@@ -4,7 +4,7 @@
 
 module "ecs" {
   source  = "terraform-aws-modules/ecs/aws"
-  version = "7.8.0"
+  version = "7.9.0"
 
   count = var.ecs_cluster_enabled ? 1 : 0
 
